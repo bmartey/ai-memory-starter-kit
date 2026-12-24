@@ -90,9 +90,11 @@ def txt(name):
 
 def check(host):
     rows = []
+    context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     try:
         with socket.create_connection((host, 443), timeout=WAIT) as raw:
-            with ssl.create_default_context().wrap_socket(raw, server_hostname=host) as safe:
+            with context.wrap_socket(raw, server_hostname=host) as safe:
                 ends = ssl.cert_time_to_seconds(safe.getpeercert()["notAfter"])
         rows.append(grade_certificate(int((ends - datetime.now(timezone.utc).timestamp()) // 86400)))
     except ssl.SSLError as error:
