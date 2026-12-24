@@ -1,0 +1,8 @@
+private-words.txt
+backups/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+__pycache__/

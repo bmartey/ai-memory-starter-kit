@@ -1,0 +1,4 @@
+# Copy this file to private-words.txt. One word or phrase per line.
+# Lines that start with # are ignored. Capital letters do not matter.
+Example Company Ltd
+internal.example.com
