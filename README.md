@@ -17,7 +17,7 @@ Each new chat starts from nothing. You explain the project again, repeat your ru
 
 ## Quick start
 
-You need Python 3.9 or newer.
+You need Python 3.10 or newer.
 
 1. Download this folder and put it where you keep your work.
 2. Open `memory/START.md` and replace the text in [brackets].
