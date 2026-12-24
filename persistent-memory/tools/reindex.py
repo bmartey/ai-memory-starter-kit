@@ -1,6 +1,6 @@
-"""Rebuild the lists in memory/projects.md and memory/decisions.md.
+"""Rebuild the lists in projects.md and decisions.md.
 
-Usage: python tools/reindex.py [memory kit folder]
+Usage: python tools/reindex.py [persistent-memory folder]
 """
 import re
 import sys
@@ -19,9 +19,9 @@ def details(path):
 
 
 def rebuild(root, name, with_status):
-    page = root / "memory" / f"{name}.md"
+    page = root / f"{name}.md"
     rows = []
-    for path in (root / "memory" / name).glob("*.md"):
+    for path in (root / name).glob("*.md"):
         if not path.name.startswith("_"):
             title, status, last = details(path)
             rows.append((last, title, status, f"{name}/{path.name}"))

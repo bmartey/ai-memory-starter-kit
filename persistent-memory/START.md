@@ -20,7 +20,9 @@
 
 ## Where things are
 
-- Projects: `memory/projects.md`, with one file each in `memory/projects/`
-- Decisions: `memory/decisions.md`, with one file per topic in `memory/decisions/`
-- Open tasks: `memory/tasks.md`
-- Longer preferences: `memory/preferences.md`
+Everything is in this `persistent-memory` folder:
+
+- Projects: `projects.md`, with one file each in `projects/`
+- Decisions: `decisions.md`, with one file per topic in `decisions/`
+- Open tasks: `tasks.md`
+- Longer preferences: `preferences.md`

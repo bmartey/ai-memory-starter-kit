@@ -1,6 +1,6 @@
 # Decisions
 
-Add a decision to the matching file in `memory/decisions/`, then run `python tools/reindex.py`.
+Add a decision to the matching file in `decisions/`, then run `python tools/reindex.py`.
 
 <!-- list:start (made by tools/reindex.py; do not edit below this line) -->
 

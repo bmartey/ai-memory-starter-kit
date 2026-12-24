@@ -1,6 +1,6 @@
 # Projects
 
-To add a project, copy `memory/projects/_template.md` and run `python tools/reindex.py`.
+To add a project, copy `projects/_template.md` and run `python tools/reindex.py`.
 
 <!-- list:start (made by tools/reindex.py; do not edit below this line) -->
 

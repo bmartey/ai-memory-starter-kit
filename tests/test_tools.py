@@ -1,4 +1,5 @@
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -6,8 +7,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-import backup, install, privacy_check, reindex
+VAULT = ROOT / "persistent-memory"
+sys.path[:0] = [str(ROOT), str(VAULT / "tools")]
+import backup, install, privacy_check, reindex, setup_memory
 
 
 class ToolTests(unittest.TestCase):
@@ -16,14 +18,14 @@ class ToolTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
 
     def test_reindex_lists_projects_newest_first_and_can_repeat(self):
-        shutil.copytree(ROOT / "memory", self.tmp / "memory")
-        (self.tmp / "memory/projects/new.md").write_text("---\ntitle: New\nstatus: Live\n---\n<!-- added: 2026-02-01 -->\n", encoding="utf-8")
-        reindex.rebuild(self.tmp, "projects", True)
-        page = self.tmp / "memory/projects.md"
+        shutil.copytree(VAULT, self.tmp / "v")
+        (self.tmp / "v/projects/new.md").write_text("---\ntitle: New\nstatus: Live\n---\n<!-- added: 2026-02-01 -->\n", encoding="utf-8")
+        reindex.rebuild(self.tmp / "v", "projects", True)
+        page = self.tmp / "v/projects.md"
         first = page.read_text(encoding="utf-8")
         self.assertLess(first.index("[New]"), first.index("[Recipe Box"))
         self.assertNotIn("_template", first.split(reindex.MARK)[1])
-        reindex.rebuild(self.tmp, "projects", True)
+        reindex.rebuild(self.tmp / "v", "projects", True)
         self.assertEqual(first, page.read_text(encoding="utf-8"))
 
     def test_install_fills_in_folder_and_keeps_existing_skills(self):
@@ -56,7 +58,7 @@ class ToolTests(unittest.TestCase):
     def test_every_code_is_complete_and_in_the_readme(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         install.install(self.tmp)
-        codes = [p.parent.name for p in (ROOT / "shortcuts").glob("*/SKILL.md")]
+        codes = [p.parent.name for p in (VAULT / "shortcuts").glob("*/SKILL.md")]
         self.assertGreaterEqual(len(codes), 13)
         for code in codes:
             text = (self.tmp / f".agents/skills/{code}/SKILL.md").read_text(encoding="utf-8")
@@ -65,9 +67,58 @@ class ToolTests(unittest.TestCase):
             self.assertIn(f"| `{code.upper()}` |", readme)
 
     def test_written_files_use_the_same_line_endings_everywhere(self):
-        shutil.copytree(ROOT / "memory", self.tmp / "memory")
-        reindex.rebuild(self.tmp, "projects", True)
-        self.assertNotIn(b"\r\n", (self.tmp / "memory/projects.md").read_bytes().split(b"list:start")[1])
+        shutil.copytree(VAULT, self.tmp / "v")
+        reindex.rebuild(self.tmp / "v", "projects", True)
+        self.assertNotIn(b"\r\n", (self.tmp / "v/projects.md").read_bytes().split(b"list:start")[1])
+
+    def setup(self, *options):
+        return subprocess.run([sys.executable, "-B", str(ROOT / "setup_memory.py"), *map(str, options), "--home", str(self.tmp / "home")],
+                              capture_output=True, text=True)
+
+    def test_setup_makes_the_folder_and_points_every_code_to_it(self):
+        work, mine = self.tmp / "my work", self.tmp / "my work/persistent-memory"
+        work.mkdir()
+        self.assertEqual(self.setup(work, "--dry-run").returncode, 0)
+        self.assertEqual(list(work.iterdir()), [])
+        done = self.setup(work)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Next:", done.stdout)
+        for name in ("START.md", "projects/_template.md", "tools/reindex.py", ".gitignore"):
+            self.assertTrue((mine / name).exists(), name)
+        codes = list((self.tmp / "home/.claude/skills").glob("*/SKILL.md"))
+        self.assertEqual(len(codes), len(list((VAULT / "shortcuts").iterdir())))
+        for code in codes:
+            self.assertIn(f"Memory folder: `{mine.resolve().as_posix()}`", code.read_text(encoding="utf-8"))
+        script = subprocess.run([sys.executable, "-B", str(mine / "tools/reindex.py")], cwd=self.tmp, capture_output=True, text=True)
+        self.assertIn("Listed 1 project(s)", script.stdout)
+
+    def test_update_keeps_notes_and_saves_changed_kit_files(self):
+        mine = self.tmp / "persistent-memory"
+        self.assertEqual(self.setup(self.tmp).returncode, 0)
+        (mine / "START.md").write_text("my rules", encoding="utf-8")
+        (mine / "projects/recipe-box.md").unlink()
+        (mine / "shortcuts/hi").mkdir()
+        (mine / "shortcuts/hi/SKILL.md").write_text("my code", encoding="utf-8")
+        (mine / "shortcuts/wl/SKILL.md").write_text("my change", encoding="utf-8")
+        self.assertEqual(self.setup(mine).returncode, 0)
+        self.assertEqual((mine / "START.md").read_text(encoding="utf-8"), "my rules")
+        self.assertFalse((mine / "projects/recipe-box.md").exists())
+        self.assertEqual((mine / "shortcuts/hi/SKILL.md").read_text(encoding="utf-8"), "my code")
+        self.assertIn("name: wl", (mine / "shortcuts/wl/SKILL.md").read_text(encoding="utf-8"))
+        saved = [p for p in (mine / "replaced").rglob("*") if p.is_file()]
+        self.assertEqual([p.read_text(encoding="utf-8") for p in saved], ["my change"])
+        self.assertIn("0 new file(s), 0 updated", self.setup(self.tmp).stdout)
+
+    def test_setup_refuses_unsafe_places(self):
+        other = self.tmp / "persistent-memory"
+        other.mkdir()
+        (other / "holiday.txt").write_text("mine", encoding="utf-8")
+        for place in (self.tmp, ROOT, VAULT, self.tmp / "missing"):
+            self.assertNotEqual(self.setup(place).returncode, 0, place)
+        self.assertEqual([p.name for p in other.iterdir()], ["holiday.txt"])
+        kit_copy = subprocess.run([sys.executable, "-B", str(VAULT / "tools/install.py"), "--home", str(self.tmp / "h")], capture_output=True, text=True)
+        self.assertNotEqual(kit_copy.returncode, 0)
+        self.assertFalse((self.tmp / "h").exists())
 
     def test_backup_leaves_out_secrets_and_keeps_newest(self):
         project, store = self.tmp / "app", self.tmp / "store"

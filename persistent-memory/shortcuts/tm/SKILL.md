@@ -6,7 +6,7 @@ description: "Tidy the user's memory: find repeated, old or conflicting notes, a
 
 Memory folder: `{{VAULT}}`
 
-1. Read `memory/START.md`, `memory/tasks.md` and the project the user named. With no name, check every project card.
+1. Read `{{VAULT}}/START.md`, `{{VAULT}}/tasks.md` and the project the user named. With no name, check every project card.
 2. Look for:
    - the same fact in two places
    - facts that a newer entry has replaced

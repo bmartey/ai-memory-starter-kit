@@ -2,7 +2,7 @@
 
 Give your AI coding assistant a memory that lasts between chats, and short codes for the jobs you repeat.
 
-It is a folder of plain Markdown files plus four small Python scripts. There is no service to sign up for and no package to install.
+One command creates a folder called `persistent-memory` on your computer. Your assistant reads your notes from there and saves new ones there. It is all plain Markdown files and small Python scripts, with no service to sign up for and no package to install.
 
 ## The problem
 
@@ -10,7 +10,8 @@ Each new chat starts from nothing. You explain the project again, repeat your ru
 
 ## How it works
 
-- **One rules card.** The assistant reads `memory/START.md` first. It is short on purpose.
+- **One folder.** All your notes live in `persistent-memory`. Every script and short code uses that folder, whichever project you are working in.
+- **One rules card.** The assistant reads `START.md` in that folder first. It is short on purpose.
 - **One file per project.** It opens only the project you are working on.
 - **Short codes.** Type `WL` to hear where you left off, or `SPM` to save what changed.
 - **You decide what is saved.** Nothing is written to memory until you ask, with a code such as `SPM`.
@@ -39,20 +40,83 @@ The next chat starts from there.
 
 You need Python 3.10 or newer. If your computer does not know `python`, type `python3` instead.
 
-1. **Get your own private copy.** Choose **Code**, then **Download ZIP**, and unzip it where you keep your work. Do not fork it for your notes: a fork of a public repository is public too.
-2. **Fill in the rules card.** Open `memory/START.md` and replace the text in [brackets].
-3. **Install the short codes.** Preview first, then install:
+You can do the steps yourself, or [let your AI assistant do them](#let-your-ai-assistant-set-it-up).
 
-   ```
-   python tools/install.py --dry-run
-   python tools/install.py
-   ```
+**1. Download the kit.** Choose **Code**, then **Download ZIP**, and unzip it. Do not fork it for your notes: a fork of a public repository is public too.
 
-4. **Load your memory.** Start a new chat in this folder and send `PM`.
-5. **Add your first project.** Send `NP` and the project's folder, such as `NP C:/work/my-app`. Check the card it writes and correct anything that is wrong.
-6. **Save as you go.** Send `SPM` at the end of a working session. Next time, send `WL my-app`.
+**2. Create your memory folder.** Open a terminal in the unzipped folder. Give the folder where you keep your work, for example `C:/work` or `~/work`:
 
-The project "Recipe Box" is made up. Once you have seen the format, delete its two files in `memory/projects/` and `memory/decisions/` and its lines in `memory/tasks.md`, then run `python tools/reindex.py`.
+```
+python setup_memory.py C:/work
+```
+
+This makes `C:/work/persistent-memory` and installs the short codes so that they all use it. To see what would happen first, add `--dry-run`.
+
+**3. Tell it about you.** Open `persistent-memory/START.md` and replace the text in [brackets].
+
+**4. Load your memory.** Start a new chat with your assistant, in any folder, and send `PM`.
+
+**5. Add your first project.** Send `NP` and the project's folder, such as `NP C:/work/my-app`. Check the card it writes and correct anything that is wrong.
+
+**6. Save as you go.** Send `SPM` at the end of a working session. Next time, send `WL my-app`.
+
+You can delete the downloaded kit afterwards. Your memory folder does not need it.
+
+## Let your AI assistant set it up
+
+This works with an assistant that can read files and run commands on your computer, such as Claude Code. Download and unzip the kit, start a chat in the unzipped folder, change the folder in the first line, and paste this:
+
+```
+Set up this memory kit for me. I keep my work in: C:/work
+
+1. Read README.md and setup_memory.py, and tell me in two sentences what the setup will do.
+2. Check that Python 3.10 or newer is installed. If it is not, stop and tell me how to get it.
+3. Run setup_memory.py for my work folder with --dry-run and show me the result. Wait for my OK.
+4. After my OK, run it again without --dry-run.
+5. Ask me who I am, what I work on, my computer's operating system, and any rules I want you to follow. Put my answers in persistent-memory/START.md in place of the text in [brackets]. Do not make anything up.
+6. Ask which project to add first, then follow persistent-memory/shortcuts/np/SKILL.md for it.
+7. Tell me what you created, anything that was skipped, and that I should start a new chat and send PM.
+
+Do not change my projects. Do not replace or delete files I already have. Do not open .env files or save passwords or keys.
+```
+
+**Already have notes somewhere?** After setup, start a new chat and paste this, with your own folder:
+
+```
+PM. Then read my old notes in: C:/work/old-notes
+
+Suggest what to move into persistent-memory: one file per project, decisions with their reasons, and open tasks. Leave out passwords, keys, repeats and anything out of date. Show me the list first and wait for my OK. Do not change or delete the old notes.
+```
+
+Read what your assistant wants to run before you approve it.
+
+## Your folder after setup
+
+```
+C:/work/
+  persistent-memory/      your memory: keep this private
+    START.md              who you are and your rules; read first
+    projects.md           list of projects, made for you
+    projects/             one file per project
+    decisions.md          list of decision files, made for you
+    decisions/            what you decided, and why
+    tasks.md              open tasks
+    preferences.md        longer preferences
+    AGENTS.md             rules every AI tool follows (CLAUDE.md and GEMINI.md point to it)
+    shortcuts/            one folder per short code
+    agents/               instructions for a read-only reviewer
+    tools/                the scripts the codes use
+  my-app/                 your projects stay where they are
+  another-app/
+```
+
+**Three simple rules**
+
+1. Keep the name `persistent-memory`, and keep only one. Do not make one inside each project.
+2. Put your own rules in `START.md`, not in `AGENTS.md`, which an update replaces.
+3. If you move the folder, run `python persistent-memory/tools/install.py` so the codes find it again.
+
+The project "Recipe Box" is made up. Once you have seen the format, delete its files in `projects/` and `decisions/` and its lines in `tasks.md`, then run `python persistent-memory/tools/reindex.py`.
 
 ## The short codes
 
@@ -82,30 +146,19 @@ You can send several at once, such as `BK, SPM`. To make your own, send `US` and
 
 | Tool | How it finds the kit | Tried? |
 |---|---|---|
-| Claude Code | `CLAUDE.md` and `~/.claude/skills` | Yes, on Windows, December 2026 |
-| Tools that read `AGENTS.md`, `GEMINI.md` or `~/.agents/skills` | Those files | Not yet |
+| Claude Code | The codes in `~/.claude/skills` | Yes, on Windows, December 2026 |
+| Tools that read `~/.agents/skills`, `AGENTS.md` or `GEMINI.md` | Those files | Not yet |
 
-The rules load by themselves when you start a chat in this folder. The installed codes also work in chats started in your other folders. The installer never replaces a skill it did not create, so it skips a code if you already have a skill with that name.
+The codes work in chats started in any folder. If your tool does not support them, start the chat inside `persistent-memory` and it can read the rules there. The installer never replaces a skill it did not create, so it skips a code if you already have a skill with that name.
 
-## What is in the folder
+## Keep your memory private
 
-```
-AGENTS.md        rules every AI tool follows (CLAUDE.md and GEMINI.md point to it)
-memory/          your notes: rules card, projects, decisions, tasks, preferences
-shortcuts/       one folder per short code
-agents/          instructions for a read-only reviewer
-tools/           reindex, install, backup and privacy check
-tests/           checks for the tools
-```
+Your `persistent-memory` folder describes your work. Do not push it to a public repository, and never store passwords or keys in it.
 
-## Keep your own copy private
-
-Once you add real notes, this folder describes your work. Do not push it to a public repository, and never store passwords or keys in it.
-
-Before you share any folder, copy `private-words.example.txt` to `private-words.txt`, list the names you must not reveal, and send `PC` with the folder. Or run the scan yourself:
+Before you share any folder, copy `private-words.example.txt` to `private-words.txt` in your memory folder, list the names you must not reveal, and send `PC` with the folder. Or run the scan yourself:
 
 ```
-python tools/privacy_check.py path/to/folder
+python persistent-memory/tools/privacy_check.py path/to/folder
 ```
 
 It looks for your words, email addresses, private network addresses and common key formats. It cannot catch everything, so read the files yourself too. It does not check Git history.
@@ -118,13 +171,14 @@ It looks for your words, email addresses, private network addresses and common k
 - **It does not sync or back itself up.** Keep a copy of the folder somewhere safe.
 - **Your AI tool still sees what it reads.** The notes stay on your computer, but the parts a chat opens are sent to that AI service.
 
-## Move, update or remove it
+## Update or remove it
 
-- **Moved the folder?** Run `python tools/install.py` again, so the codes point to the new place.
-- **Updating?** Download the new version to a separate folder. Copy its `shortcuts/`, `agents/` and `tools/` over yours, keep your own `memory/`, and run the installer again. Codes you added yourself stay; changes you made to the kit's own codes are replaced.
-- **Removing it?** Run `python tools/install.py --remove`. It takes out only the codes this kit installed. Your notes stay until you delete the folder.
+- **Updating?** Download the new version and run the same `setup_memory.py` command again. Your notes and your own codes are left alone. If a kit file differs from yours, your version is saved in `persistent-memory/replaced` first.
+- **Removing it?** Run `python persistent-memory/tools/install.py --remove`. It takes out only the codes this kit installed. Your notes stay until you delete the folder.
 
 ## Run the tests
+
+In the downloaded kit:
 
 ```
 python -m unittest discover tests

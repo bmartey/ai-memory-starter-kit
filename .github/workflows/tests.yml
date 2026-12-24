@@ -16,4 +16,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover tests
-      - run: python tools/privacy_check.py
+      - run: python persistent-memory/tools/privacy_check.py .

@@ -6,7 +6,7 @@ import argparse
 import shutil
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]     # the persistent-memory folder this script is in
 MARK = "<!-- installed by ai-memory-starter-kit -->"
 
 
@@ -53,6 +53,8 @@ if __name__ == "__main__":
     parser.add_argument("--remove", action="store_true", help="remove the short codes this kit installed")
     parser.add_argument("--home", type=Path, default=Path.home(), help="install under this folder instead of your home folder")
     options = parser.parse_args()
+    if (ROOT.parent / "setup_memory.py").exists() and not options.remove:
+        raise SystemExit("This is the kit's own copy. Run setup_memory.py first, so the codes use your persistent-memory folder.")
     results = (remove if options.remove else install)(options.home, options.dry_run)
     for result, path in results:
         print(f"{result}: {path}")

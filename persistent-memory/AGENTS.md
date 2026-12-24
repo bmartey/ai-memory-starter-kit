@@ -1,15 +1,15 @@
 # Rules for AI assistants
 
-These rules apply to every AI tool used in this folder.
+This is the `persistent-memory` folder. It holds the user's notes, short codes and tools, and it is the only place their memory is saved. These rules apply to every AI tool that uses it, also when the chat started in another folder. Paths below are inside this folder.
 
 ## At the start
 
-1. Read `memory/START.md` in full.
-2. Read `memory/projects.md`, the list of projects.
+1. Read `START.md` in full.
+2. Read `projects.md`, the list of projects.
 3. Open only the project file the task is about. Read the card at the top and the newest entries at the bottom.
-4. Open `memory/decisions/`, `memory/tasks.md` or `memory/preferences.md` only when the task needs them.
+4. Open `decisions/`, `tasks.md` or `preferences.md` only when the task needs them.
 
-Do not load the whole folder.
+Do not load the whole folder. Never start a second memory folder inside a project.
 
 ## Short codes
 
