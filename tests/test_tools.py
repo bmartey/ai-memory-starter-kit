@@ -59,7 +59,7 @@ class ToolTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         install.install(self.tmp)
         codes = [p.parent.name for p in (VAULT / "shortcuts").glob("*/SKILL.md")]
-        self.assertGreaterEqual(len(codes), 16)
+        self.assertGreaterEqual(len(codes), 18)
         for code in codes:
             text = (self.tmp / f".agents/skills/{code}/SKILL.md").read_text(encoding="utf-8")
             self.assertRegex(text, rf'\A---\nname: {code}\ndescription: "[^"\n]{{20,}}"\n---\n')
@@ -111,7 +111,7 @@ class ToolTests(unittest.TestCase):
         self.assertEqual([p.read_text(encoding="utf-8") for p in saved], ["my change"])
         self.assertIn("0 new file(s), 0 updated", self.setup(self.tmp).stdout)
         shutil.rmtree(mine / "templates")
-        self.assertIn("1 new file(s), 0 updated", self.setup(self.tmp).stdout)
+        self.assertIn("4 new file(s), 0 updated", self.setup(self.tmp).stdout)
 
     def test_setup_refuses_unsafe_places(self):
         other = self.tmp / "persistent-memory"
@@ -164,6 +164,15 @@ class ToolTests(unittest.TestCase):
         for wrong in ("localhost", "-type=any", "example.com:22", "a b.com", "127.0." + "0.1"):
             with self.assertRaises(SystemExit):
                 site_check.clean_host(wrong)
+
+    def test_document_templates_have_a_title_and_guidance(self):
+        pages = list((VAULT / "templates/documents").glob("*.md"))
+        self.assertGreaterEqual(len(pages), 3)
+        for page in pages:
+            text = page.read_text(encoding="utf-8")
+            self.assertRegex(text, r"\A# .+\[app name\]\n\n\[Reader: ", page.name)
+            for section in text.split("\n## ")[1:]:
+                self.assertRegex(section, r"\A.+\n\n\[.+\]\s*\Z", page.name)
 
     def test_this_kit_is_clean(self):
         self.assertEqual(privacy_check.check(ROOT), ([], []))

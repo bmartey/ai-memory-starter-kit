@@ -106,7 +106,7 @@ C:/work/
     preferences.md        longer preferences
     AGENTS.md             rules every AI tool follows (CLAUDE.md and GEMINI.md point to it)
     shortcuts/            one folder per short code
-    templates/            your app checklist; change it to suit you
+    templates/            app checklist and document templates; change them to suit you
     agents/               instructions for a read-only reviewer
     tools/                the scripts the codes use
   my-app/                 your projects stay where they are
@@ -134,6 +134,8 @@ The project "Recipe Box" is made up. Once you have seen the format, delete its f
 | **Projects** | | |
 | `AT` | App template | Plans a new app, or checks one, against your own checklist |
 | `BK` | Backup | Zips a project and keeps the newest three |
+| `GD` | Generate documents | Writes a user manual, deployment guide and one-page summary from the code |
+| `UD` | Update documents | Finds what is out of date in them and asks before changing it |
 | `SR` | Status report | What is done, what is left and what is blocked |
 | `DA` | Drift audit | Compares the notes with the real code |
 | `CI` | Run the checks | Runs a project's own tests, code checks and build |
@@ -147,6 +149,8 @@ The project "Recipe Box" is made up. Once you have seen the format, delete its f
 | `LA` | List codes | Shows every code |
 
 You can send several at once, such as `BK, SPM`. To make your own, send `US` and say what it should do.
+
+`GD` saves documents in the project's `docs` folder. It makes one for each file in `templates/documents/`, so you can change those templates or add your own, such as `training-guide.md`.
 
 ## Which AI tools it works with
 
