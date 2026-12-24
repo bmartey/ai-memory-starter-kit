@@ -106,6 +106,7 @@ C:/work/
     preferences.md        longer preferences
     AGENTS.md             rules every AI tool follows (CLAUDE.md and GEMINI.md point to it)
     shortcuts/            one folder per short code
+    templates/            your app checklist; change it to suit you
     agents/               instructions for a read-only reviewer
     tools/                the scripts the codes use
   my-app/                 your projects stay where they are
@@ -131,6 +132,7 @@ The project "Recipe Box" is made up. Once you have seen the format, delete its f
 | `SPM` | Save to memory | Records what changed, once, in the right file |
 | `TM` | Tidy memory | Finds repeated or old notes and asks before changing them |
 | **Projects** | | |
+| `AT` | App template | Plans a new app, or checks one, against your own checklist |
 | `BK` | Backup | Zips a project and keeps the newest three |
 | `SR` | Status report | What is done, what is left and what is blocked |
 | `DA` | Drift audit | Compares the notes with the real code |
@@ -177,7 +179,7 @@ It looks for your words, email addresses, private network addresses and common k
 
 ## Update or remove it
 
-- **Updating?** Download the new version and run the same `setup_memory.py` command again. Your notes and your own codes are left alone. If a kit file differs from yours, your version is saved in `persistent-memory/replaced` first.
+- **Updating?** Download the new version and run the same `setup_memory.py` command again. Your notes, templates and own codes are left alone. If a kit file differs from yours, your version is saved in `persistent-memory/replaced` first.
 - **Removing it?** Run `python persistent-memory/tools/install.py --remove`. It takes out only the codes this kit installed. Your notes stay until you delete the folder.
 
 ## Run the tests

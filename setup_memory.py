@@ -16,7 +16,9 @@ KIT = Path(__file__).resolve().parent
 SOURCE = KIT / "persistent-memory"
 NAME = "persistent-memory"
 # Files that belong to the kit. Everything else in the folder is yours once it exists.
+# Templates are added if they are missing, and never replaced.
 KIT_FOLDERS = ("agents", "shortcuts", "tools")
+TEMPLATES = "templates"
 KIT_FILES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md", ".gitignore", "private-words.example.txt", "projects/_template.md")
 
 
@@ -32,11 +34,11 @@ def plan(target):
     new, changed = [], []
     for path in sorted(SOURCE.rglob("*")):
         rel = path.relative_to(SOURCE)
-        if not path.is_file() or "__pycache__" in rel.parts or not (first_time or is_kit_file(rel)):
+        if not path.is_file() or "__pycache__" in rel.parts or not (first_time or is_kit_file(rel) or rel.parts[0] == TEMPLATES):
             continue
         if not (target / rel).exists():
             new.append(rel)
-        elif (target / rel).read_bytes().replace(b"\r\n", b"\n") != path.read_bytes().replace(b"\r\n", b"\n"):
+        elif is_kit_file(rel) and (target / rel).read_bytes().replace(b"\r\n", b"\n") != path.read_bytes().replace(b"\r\n", b"\n"):
             changed.append(rel)
     return new, changed
 

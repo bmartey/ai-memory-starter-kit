@@ -59,7 +59,7 @@ class ToolTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         install.install(self.tmp)
         codes = [p.parent.name for p in (VAULT / "shortcuts").glob("*/SKILL.md")]
-        self.assertGreaterEqual(len(codes), 15)
+        self.assertGreaterEqual(len(codes), 16)
         for code in codes:
             text = (self.tmp / f".agents/skills/{code}/SKILL.md").read_text(encoding="utf-8")
             self.assertRegex(text, rf'\A---\nname: {code}\ndescription: "[^"\n]{{20,}}"\n---\n')
@@ -97,17 +97,21 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(self.setup(self.tmp).returncode, 0)
         (mine / "START.md").write_text("my rules", encoding="utf-8")
         (mine / "projects/recipe-box.md").unlink()
+        (mine / "templates/app-checklist.md").write_text("my list", encoding="utf-8")
         (mine / "shortcuts/hi").mkdir()
         (mine / "shortcuts/hi/SKILL.md").write_text("my code", encoding="utf-8")
         (mine / "shortcuts/wl/SKILL.md").write_text("my change", encoding="utf-8")
         self.assertEqual(self.setup(mine).returncode, 0)
         self.assertEqual((mine / "START.md").read_text(encoding="utf-8"), "my rules")
         self.assertFalse((mine / "projects/recipe-box.md").exists())
+        self.assertEqual((mine / "templates/app-checklist.md").read_text(encoding="utf-8"), "my list")
         self.assertEqual((mine / "shortcuts/hi/SKILL.md").read_text(encoding="utf-8"), "my code")
         self.assertIn("name: wl", (mine / "shortcuts/wl/SKILL.md").read_text(encoding="utf-8"))
         saved = [p for p in (mine / "replaced").rglob("*") if p.is_file()]
         self.assertEqual([p.read_text(encoding="utf-8") for p in saved], ["my change"])
         self.assertIn("0 new file(s), 0 updated", self.setup(self.tmp).stdout)
+        shutil.rmtree(mine / "templates")
+        self.assertIn("1 new file(s), 0 updated", self.setup(self.tmp).stdout)
 
     def test_setup_refuses_unsafe_places(self):
         other = self.tmp / "persistent-memory"
