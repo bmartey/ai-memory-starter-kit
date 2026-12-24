@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = ROOT / "persistent-memory"
 sys.path[:0] = [str(ROOT), str(VAULT / "tools")]
-import backup, install, privacy_check, reindex, setup_memory
+import backup, install, privacy_check, reindex, setup_memory, site_check
 
 
 class ToolTests(unittest.TestCase):
@@ -59,7 +59,7 @@ class ToolTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         install.install(self.tmp)
         codes = [p.parent.name for p in (VAULT / "shortcuts").glob("*/SKILL.md")]
-        self.assertGreaterEqual(len(codes), 13)
+        self.assertGreaterEqual(len(codes), 15)
         for code in codes:
             text = (self.tmp / f".agents/skills/{code}/SKILL.md").read_text(encoding="utf-8")
             self.assertRegex(text, rf'\A---\nname: {code}\ndescription: "[^"\n]{{20,}}"\n---\n')
@@ -139,6 +139,27 @@ class ToolTests(unittest.TestCase):
         (self.tmp / ".env").write_text("X=1", encoding="utf-8")
         found, _ = privacy_check.check(self.tmp, ["Acme Corp"])
         self.assertEqual(len(found), 4)
+
+    def test_site_check_grades_what_it_finds(self):
+        bad = dict((row[0], row[1]) for row in site_check.grade_headers({"server": "Apache/2.4.1"}, ["sid=private-value; Path=/"]))
+        self.assertEqual([k for k, v in bad.items() if v == "Pass"], [])
+        self.assertNotIn("private-value", str(site_check.grade_headers({}, ["sid=private-value; Path=/"])))
+        good = site_check.grade_headers({"strict-transport-security": "max-age=1", "content-security-policy": "frame-ancestors 'none'",
+                                         "x-content-type-options": "nosniff", "referrer-policy": "same-origin", "server": "nginx"},
+                                        ["sid=x; Secure; HttpOnly"])
+        self.assertEqual({row[1] for row in good}, {"Pass"})
+        self.assertEqual([site_check.grade_certificate(d)[1] for d in (-1, 5, 90)], ["Fail", "Look", "Pass"])
+        email = lambda spf, dmarc: [row[1] for row in site_check.grade_email(spf, dmarc)]
+        self.assertEqual(email('"v=spf1 mx -all"', '"v=DMARC1; p=reject"'), ["Pass", "Pass"])
+        self.assertEqual(email('"v=spf1 +all"', '"v=DMARC1; p=none"'), ["Fail", "Look"])
+        self.assertEqual(email("", ""), ["Fail", "Fail"])
+        self.assertEqual(email(None, None), ["Not checked", "Not checked"])
+
+    def test_site_check_accepts_only_a_domain(self):
+        self.assertEqual(site_check.clean_host("https://Example.com/page"), "example.com")
+        for wrong in ("localhost", "-type=any", "example.com:22", "a b.com", "127.0." + "0.1"):
+            with self.assertRaises(SystemExit):
+                site_check.clean_host(wrong)
 
     def test_this_kit_is_clean(self):
         self.assertEqual(privacy_check.check(ROOT), ([], []))

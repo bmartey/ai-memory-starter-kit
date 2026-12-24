@@ -134,9 +134,11 @@ The project "Recipe Box" is made up. Once you have seen the format, delete its f
 | `BK` | Backup | Zips a project and keeps the newest three |
 | `SR` | Status report | What is done, what is left and what is blocked |
 | `DA` | Drift audit | Compares the notes with the real code |
+| `CI` | Run the checks | Runs a project's own tests, code checks and build |
 | `GL` | Go-live check | Checks a project before release |
 | **Safety** | | |
 | `SC` | Security check | Basic read-only review of a project you own |
+| `ESC` | External security check | Checks a live site you own from outside: certificate, headers and email protection |
 | `PC` | Privacy check | Looks for private details before you share a folder |
 | **Codes** | | |
 | `US` | Update shortcuts | Adds, changes or removes a code |
@@ -169,7 +171,7 @@ It looks for your words, email addresses, private network addresses and common k
 
 - **It does not remember by itself.** If you do not send `SPM`, the session is not saved.
 - **It does not guarantee the AI is right.** An assistant can miss a step or write a wrong note. Read what it saves.
-- **It is not a security product.** `SC` and `PC` are quick checks, not a professional review.
+- **It is not a security product.** `SC`, `ESC` and `PC` are quick checks, not a professional review. Only use `ESC` on a site you own or have permission to test.
 - **It does not sync or back itself up.** Keep a copy of the folder somewhere safe.
 - **Your AI tool still sees what it reads.** The notes stay on your computer, but the parts a chat opens are sent to that AI service.
 
