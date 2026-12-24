@@ -12,5 +12,5 @@ Memory folder: `{{VAULT}}`
 4. Update `memory/tasks.md`: tick finished tasks and add new ones.
 5. Say what was not finished or not tested.
 6. Never save passwords, keys or tokens.
-7. Run `python "{{VAULT}}/tools/reindex.py"`.
+7. Run `{{PYTHON}} "{{VAULT}}/tools/reindex.py"`.
 8. Tell the user which files changed.

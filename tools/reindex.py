@@ -33,7 +33,7 @@ def rebuild(root, name, with_status):
     lines = ["| Name | Status | Last dated |", "|---|---|---|"] if with_status else ["| Name | Last dated |", "|---|---|"]
     for last, title, status, link in rows:
         lines.append(f"| [{title}]({link}) | {status} | {last} |" if with_status else f"| [{title}]({link}) | {last} |")
-    page.write_text(text.split(MARK)[0] + MARK + "\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    page.write_text(text.split(MARK)[0] + MARK + "\n\n" + "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return len(rows)
 
 

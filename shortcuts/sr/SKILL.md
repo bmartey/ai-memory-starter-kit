@@ -10,3 +10,4 @@ Memory folder: `{{VAULT}}`
 2. Write one page: summary, done, left to do, blocked, next step.
 3. Mark anything you could not confirm.
 4. Use plain words, because the reader may not be technical.
+5. Never include a password, key or token.

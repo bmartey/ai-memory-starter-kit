@@ -39,6 +39,36 @@ class ToolTests(unittest.TestCase):
         self.assertTrue(text.startswith("---\nname: wl\n"))
         self.assertNotIn("{{VAULT}}", text)
 
+    def test_remove_takes_out_only_our_skills(self):
+        mine = self.tmp / ".claude/skills/pm/SKILL.md"
+        mine.parent.mkdir(parents=True)
+        mine.write_text("my own", encoding="utf-8")
+        install.install(self.tmp)
+        extra = self.tmp / ".agents/skills/wl/notes.txt"
+        extra.write_text("keep", encoding="utf-8")
+        before = len(install.remove(self.tmp, dry_run=True))
+        self.assertTrue((self.tmp / ".agents/skills/sc/SKILL.md").exists())
+        self.assertEqual(len(install.remove(self.tmp)), before)
+        left = sorted(p.relative_to(self.tmp).as_posix() for p in self.tmp.rglob("*") if p.is_file())
+        self.assertEqual(left, [".agents/skills/wl/notes.txt", ".claude/skills/pm/SKILL.md"])
+        self.assertEqual(install.remove(self.tmp), [])
+
+    def test_every_code_is_complete_and_in_the_readme(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        install.install(self.tmp)
+        codes = [p.parent.name for p in (ROOT / "shortcuts").glob("*/SKILL.md")]
+        self.assertGreaterEqual(len(codes), 13)
+        for code in codes:
+            text = (self.tmp / f".agents/skills/{code}/SKILL.md").read_text(encoding="utf-8")
+            self.assertRegex(text, rf'\A---\nname: {code}\ndescription: "[^"\n]{{20,}}"\n---\n')
+            self.assertNotIn("{{", text)
+            self.assertIn(f"| `{code.upper()}` |", readme)
+
+    def test_written_files_use_the_same_line_endings_everywhere(self):
+        shutil.copytree(ROOT / "memory", self.tmp / "memory")
+        reindex.rebuild(self.tmp, "projects", True)
+        self.assertNotIn(b"\r\n", (self.tmp / "memory/projects.md").read_bytes().split(b"list:start")[1])
+
     def test_backup_leaves_out_secrets_and_keeps_newest(self):
         project, store = self.tmp / "app", self.tmp / "store"
         (project / ".git").mkdir(parents=True)

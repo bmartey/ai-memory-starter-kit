@@ -7,7 +7,7 @@ description: "Back up a project folder and keep the newest three copies. Use whe
 Memory folder: `{{VAULT}}`
 
 1. Confirm which project folder to back up if it is not clear.
-2. Run `python "{{VAULT}}/tools/backup.py" "<project folder>"`.
+2. Run `{{PYTHON}} "{{VAULT}}/tools/backup.py" "<project folder>"`.
 3. Tell the user where the backup is and which old backups were removed.
 
 `.env` files and keys are left out, so remind the user to keep those somewhere safe.

@@ -6,7 +6,7 @@ description: "Check whether a project is ready to go live. Read-only. Use when t
 
 Memory folder: `{{VAULT}}`
 
-Change nothing. Give each item Pass, Fail or Not checked, with your evidence.
+Change nothing. Never open `.env`. Give each item Pass, Fail or Not checked, with your evidence. If you find a password, key or token, give only the file and line. Never repeat the value.
 
 - Tests run and pass
 - No passwords or keys in the code

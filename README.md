@@ -13,39 +13,79 @@ Each new chat starts from nothing. You explain the project again, repeat your ru
 - **One rules card.** The assistant reads `memory/START.md` first. It is short on purpose.
 - **One file per project.** It opens only the project you are working on.
 - **Short codes.** Type `WL` to hear where you left off, or `SPM` to save what changed.
-- **You decide what is saved.** Nothing is written to memory until you send `SPM`.
+- **You decide what is saved.** Nothing is written to memory until you ask, with a code such as `SPM`.
+
+## What it looks like
+
+You start a new chat and send a code. This is from a real test chat, shortened, using the made-up project in this kit:
+
+> **You:** WL recipe-box
+>
+> **Assistant:** Recipe Box is in development.
+>
+> - **Last work:** photos added. Each recipe can have one photo, stored in a folder because the database grew too quickly.
+> - **Open:** add a search box; test the backup on a second computer.
+> - **Next step:** build the search box.
+
+You do the work, then save it:
+
+> **You:** We added the search box to Recipe Box today. I tested it with ten recipes and it works. We chose plain text search because the list is small. SPM
+>
+> **Assistant:** Saved. I added a "Search box added" entry, recorded why you chose plain text search, and ticked the task. Still open: test the backup on a second computer.
+
+The next chat starts from there.
 
 ## Quick start
 
-You need Python 3.10 or newer.
+You need Python 3.10 or newer. If your computer does not know `python`, type `python3` instead.
 
-1. Download this folder and put it where you keep your work.
-2. Open `memory/START.md` and replace the text in [brackets].
-3. Preview the short codes, then install them:
+1. **Get your own private copy.** Choose **Code**, then **Download ZIP**, and unzip it where you keep your work. Do not fork it for your notes: a fork of a public repository is public too.
+2. **Fill in the rules card.** Open `memory/START.md` and replace the text in [brackets].
+3. **Install the short codes.** Preview first, then install:
 
    ```
    python tools/install.py --dry-run
    python tools/install.py
    ```
 
-4. Start a new chat in this folder and send `PM`.
+4. **Load your memory.** Start a new chat in this folder and send `PM`.
+5. **Add your first project.** Send `NP` and the project's folder, such as `NP C:/work/my-app`. Check the card it writes and correct anything that is wrong.
+6. **Save as you go.** Send `SPM` at the end of a working session. Next time, send `WL my-app`.
 
-Tools that read `AGENTS.md`, `CLAUDE.md` or `GEMINI.md` pick up the rules when you start them in this folder. The installer puts the short codes in `~/.claude/skills` and `~/.agents/skills`. It never replaces a skill it did not create.
+The project "Recipe Box" is made up. Once you have seen the format, delete its two files in `memory/projects/` and `memory/decisions/` and its lines in `memory/tasks.md`, then run `python tools/reindex.py`.
 
 ## The short codes
 
 | Code | Name | What it does |
 |---|---|---|
+| **Memory** | | |
 | `PM` | Load memory | Reads the rules card, then only what the task needs |
-| `SPM` | Save to memory | Records what changed, once, in the right file |
+| `NP` | New project | Reads a project folder and writes its first note |
 | `WL` | Where we left off | Short summary, open tasks and one next step |
+| `SPM` | Save to memory | Records what changed, once, in the right file |
+| `TM` | Tidy memory | Finds repeated or old notes and asks before changing them |
+| **Projects** | | |
 | `BK` | Backup | Zips a project and keeps the newest three |
 | `SR` | Status report | What is done, what is left and what is blocked |
-| `GL` | Go-live check | Checks a project before release |
 | `DA` | Drift audit | Compares the notes with the real code |
+| `GL` | Go-live check | Checks a project before release |
+| **Safety** | | |
+| `SC` | Security check | Basic read-only review of a project you own |
+| `PC` | Privacy check | Looks for private details before you share a folder |
+| **Codes** | | |
+| `US` | Update shortcuts | Adds, changes or removes a code |
 | `LA` | List codes | Shows every code |
 
-To add your own, copy a folder in `shortcuts/`, edit its `SKILL.md`, and run the installer again.
+You can send several at once, such as `BK, SPM`. To make your own, send `US` and say what it should do.
+
+## Which AI tools it works with
+
+| Tool | How it finds the kit | Tried? |
+|---|---|---|
+| Claude Code | `CLAUDE.md` and `~/.claude/skills` | Yes, on Windows, December 2026 |
+| Tools that read `AGENTS.md`, `GEMINI.md` or `~/.agents/skills` | Those files | Not yet |
+
+The rules load by themselves when you start a chat in this folder. The installed codes also work in chats started in your other folders. The installer never replaces a skill it did not create, so it skips a code if you already have a skill with that name.
 
 ## What is in the folder
 
@@ -58,21 +98,31 @@ tools/           reindex, install, backup and privacy check
 tests/           checks for the tools
 ```
 
-The project "Recipe Box" is made up. Read it to see the format, then delete it.
-
 ## Keep your own copy private
 
-Once you add real notes, this folder describes your work. Do not push it to a public repository.
+Once you add real notes, this folder describes your work. Do not push it to a public repository, and never store passwords or keys in it.
 
-Before sharing any version, copy `private-words.example.txt` to `private-words.txt`, list the names you must not reveal, and run:
+Before you share any folder, copy `private-words.example.txt` to `private-words.txt`, list the names you must not reveal, and send `PC` with the folder. Or run the scan yourself:
 
 ```
-python tools/privacy_check.py
+python tools/privacy_check.py path/to/folder
 ```
 
 It looks for your words, email addresses, private network addresses and common key formats. It cannot catch everything, so read the files yourself too. It does not check Git history.
 
-Never store passwords or keys in these files.
+## What it does not do
+
+- **It does not remember by itself.** If you do not send `SPM`, the session is not saved.
+- **It does not guarantee the AI is right.** An assistant can miss a step or write a wrong note. Read what it saves.
+- **It is not a security product.** `SC` and `PC` are quick checks, not a professional review.
+- **It does not sync or back itself up.** Keep a copy of the folder somewhere safe.
+- **Your AI tool still sees what it reads.** The notes stay on your computer, but the parts a chat opens are sent to that AI service.
+
+## Move, update or remove it
+
+- **Moved the folder?** Run `python tools/install.py` again, so the codes point to the new place.
+- **Updating?** Download the new version to a separate folder. Copy its `shortcuts/`, `agents/` and `tools/` over yours, keep your own `memory/`, and run the installer again. Codes you added yourself stay; changes you made to the kit's own codes are replaced.
+- **Removing it?** Run `python tools/install.py --remove`. It takes out only the codes this kit installed. Your notes stay until you delete the folder.
 
 ## Run the tests
 
