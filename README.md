@@ -1,5 +1,7 @@
 # AI Memory Starter Kit
 
+[![Tests](../../actions/workflows/tests.yml/badge.svg?branch=main)](../../actions/workflows/tests.yml)
+
 Give your AI coding assistant a memory that lasts between chats, and short codes for the jobs you repeat.
 
 One command creates a folder called `persistent-memory` on your computer. Your assistant reads your notes from there and saves new ones there. It is all plain Markdown files and small Python scripts, with no service to sign up for and no package to install.
