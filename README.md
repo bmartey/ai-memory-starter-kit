@@ -1,6 +1,6 @@
 # AI Memory Starter Kit
 
-[![Tests](../../actions/workflows/tests.yml/badge.svg?branch=main)](../../actions/workflows/tests.yml)
+[![Tests](https://github.com/bmartey/ai-memory-starter-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/bmartey/ai-memory-starter-kit/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/bmartey/ai-memory-starter-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/bmartey/ai-memory-starter-kit)
 
 Give your AI coding assistant a memory that lasts between chats, and short codes for the jobs you repeat.
 
@@ -193,6 +193,20 @@ In the downloaded kit:
 ```
 python -m unittest discover tests
 ```
+
+## Related tools
+
+- **Use it with an AI agent:** [Agent Skills](https://github.com/bmartey/agent-skills) has a `memory-load` skill for this tool. In Claude Code: `/plugin marketplace add bmartey/agent-skills`, then `/plugin install agent-skills@agent-skills`.
+
+More small open tools by the same author:
+
+- [External Security Check](https://github.com/bmartey/external-security-check): a read-only outside check of a live website
+- [Local Release Pipeline](https://github.com/bmartey/local-release-pipeline): CI, staging and release for small web apps, from your own computer
+- [Clean GitHub Copy](https://github.com/bmartey/clean-github-copy): publish a clean, general copy of a private project
+- [Secure App Starter](https://github.com/bmartey/secure-app-starter): security standards, an app checklist and passkey sign-in
+- [Agent Skills](https://github.com/bmartey/agent-skills): skills that let an AI coding agent run these tools for you
+- [SSL Converter](https://github.com/bmartey/ssl-converter): convert certificates and keys between formats
+- [Domain Search](https://github.com/bmartey/domain-search): find your hostnames and watch their certificates and uptime
 
 ## Licence
 
