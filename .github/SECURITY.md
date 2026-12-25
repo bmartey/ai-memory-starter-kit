@@ -15,3 +15,17 @@ This is a small project looked after in spare time, so a reply may take a few da
 - A way for a file or web page to make a short code do something harmful
 
 An AI assistant giving a wrong answer is not a security problem by itself. Open a normal issue for that.
+
+## How to report
+
+Use private vulnerability reporting: https://github.com/bmartey/ai-memory-starter-kit/security/advisories/new
+
+## What happens next
+
+- You get a reply within 7 days.
+- A confirmed vulnerability is fixed in a new release, normally within 30 days, and published as a security advisory that credits you unless you would rather not be named.
+- Please keep it private until the fix is released (coordinated disclosure).
+
+## Supported versions
+
+Only the latest release gets security fixes.
